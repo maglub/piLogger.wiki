@@ -5,6 +5,7 @@ A stage image is what I call a raspbian image that is clean and set up to test t
 My preference is to have:
 
 * A fixed ip address, that is the same every time
+* The hostname is s1wire, so that I can see that I am on my staging system when I am logged in.
 * The default editor is set to vi, so that I can edit crontab easily
 * There is a "bootstrap.sh" script in the home directory, so that I can run predefined commands the first time I log in
 * My id_dsa.pub key is put into ~/.ssh/authorized_keys
@@ -64,6 +65,18 @@ lnx$ sudo mount -o loop,offset=62914560 ./myStageImage.img /mnt/myStageImage
 ```
 
 ## Change the configuration to suit your needs
+
+### hostname
+
+```
+lnx$ cd /mnt/myStageImage/etc
+lnx$ sudo vi hostname
+lnx$ cat hostname
+s1wire
+lnx$ sudo vi hosts
+lnx$ grep s1wire hosts
+127.0.1.1	s1wire
+```
 
 ### ssh keys
 
