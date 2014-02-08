@@ -28,8 +28,8 @@ NOTE: When you put this image on your SD card, it will erase all contents of the
 ## Fetch the image
 
 ```
-wget -O myStageImage.img.gz http://downloads.raspberrypi.org/raspbian_latest
-gunzip myStageImage.img.gz
+lnx$ wget -O myStageImage.img.gz http://downloads.raspberrypi.org/raspbian_latest
+lnx$ gunzip myStageImage.img.gz
 ```
 
 ## Mount the image
@@ -42,7 +42,7 @@ An image file is an image of the whole SD card, which contains the boot loader, 
 First you will need to know the offset to the root partition, so that you can mount it.
 
 ```
-maglub@kmg-ubuntu-0001:~/1wire$ sudo fdisk -l ./myStageImage.img 
+lnx$ sudo fdisk -l ./myStageImage.img 
 
 Disk ./myStageImage.img: 2962 MB, 2962227200 bytes
 255 heads, 63 sectors/track, 360 cylinders, total 5785600 sectors
@@ -59,8 +59,8 @@ Disk identifier: 0x000981cb
 Here we see that the second partition, which is our root partition, starts at 122880. The block size is 512 bytes, so we can calculate the offset as 122880 * 512 = 62914560. You can now mount this partition:
 
 ```
-maglub@kmg-ubuntu-0001:~/1wire$ sudo mkdir /mnt/myStageImage
-maglub@kmg-ubuntu-0001:~/1wire$ sudo mount -o loop,offset=62914560 ./myStageImage.img /mnt/myStageImage
+lnx$ sudo mkdir /mnt/myStageImage
+lnx$ sudo mount -o loop,offset=62914560 ./myStageImage.img /mnt/myStageImage
 ```
 
 ## Change the configuration to suit your needs
@@ -68,17 +68,17 @@ maglub@kmg-ubuntu-0001:~/1wire$ sudo mount -o loop,offset=62914560 ./myStageImag
 ### ssh keys
 
 ```
-cd /mnt/myStageImage/home/pi
-mkdir .ssh
-vi .ssh/authorized_keys ; #put your public key in this file
-cp ~/path/to/your/favorite/keys/id_dsa* .ssh ; # copy your favorite keys to use with github to .ssh
+lnx$ cd /mnt/myStageImage/home/pi
+lnx$ mkdir .ssh
+lnx$ vi .ssh/authorized_keys ; #put your public key in this file
+lnx$ cp ~/path/to/your/favorite/keys/id_dsa* .ssh ; # copy your favorite keys to use with github to .ssh
 ```
 
 ## Network configuration
 
 ```
-cd /mnt/myStageImage/etc/network
-cat interfaces ; # this is my network config, so that my stage always gets 192.168.2.63
+lnx$ cd /mnt/myStageImage/etc/network
+lnx$ cat interfaces ; # this is my network config, so that my stage always gets 192.168.2.63
 #--------------------------------------
 # Stage image fixed IP
 #--------------------------------------
@@ -101,11 +101,11 @@ dns-nameservers 192.168.2.1
 ### change the default editor to vi
 
 ```
-cd /mnt/myStageImg/etc/alternatives
-ls -la editor
+lnx$ cd /mnt/myStageImage/etc/alternatives
+lnx$ ls -la editor
 lrwxrwxrwx 1 root root 17 Feb  8 12:47 editor -> /usr/bin/nano
-sudo ln -s /usr/bin/vim.tiny ./editor
-ls -la editor
+lnx$ sudo ln -s /usr/bin/vim.tiny ./editor
+lnx$ ls -la editor
 lrwxrwxrwx 1 root root 17 Feb  8 12:47 editor -> /usr/bin/vim.tiny
 ```
 
@@ -114,13 +114,73 @@ lrwxrwxrwx 1 root root 17 Feb  8 12:47 editor -> /usr/bin/vim.tiny
 In this example, I am just setting up my bootstrap.sh script, so that it runs _raspi-config_ for me, so that I can expand the image at next boot.
 
 ```
-cd /mnt/myStageImage/home/pi/
-vi bootstrap.sh
-chmod 755 bootstrap.sh
-cat bootstrap.sh
+lnx$ cd /mnt/myStageImage/home/pi/
+lnx$ vi bootstrap.sh
+lnx$ chmod 755 bootstrap.sh
+lnx$ cat bootstrap.sh
 #!/bin/bash
 
 sudo raspi-config
 ```
 
+## Finalize your image
 
+Now you just need to unmount the image and write it to your SD card.
+
+```
+cd ~
+sudo umount /mnt/myStageImage
+```
+
+And you are done! Copy this image to where you need it.
+
+# Writing the stage image to an SD card
+
+Writing the image to an SD card is different in different OS.
+
+## MAC
+
+NOTE: Be very careful on your Apple OSX computer. Make sure you KNOW which device is your SD card. For example Time Machine will mount it's backup drive every now and then, and you really don't want to overwrite your backup disk. Believe me, I am speaking out of experience.
+
+* Fit the SD card in the card reader
+* List your local disks (and your SD card)
+* Make sure you know which disk is your SD card
+* Unmount that disk
+* Write the image to the disk using _dd_
+* Unmount the disk again
+* Done
+
+List the disk:
+
+```
+mac$ diskutil list
+/dev/disk0
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        *500.3 GB   disk0
+   1:                        EFI EFI                     209.7 MB   disk0s1
+   2:                  Apple_HFS Macintosh HD            499.4 GB   disk0s2
+   3:                 Apple_Boot Recovery HD             650.0 MB   disk0s3
+/dev/disk1
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:     Apple_partition_scheme                        *18.8 MB    disk1
+   1:        Apple_partition_map                         32.3 KB    disk1s1
+   2:                  Apple_HFS Flash Player            18.8 MB    disk1s2
+/dev/disk3
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:     FDisk_partition_scheme                        *8.1 GB     disk3
+   1:             Windows_FAT_32 boot                    58.7 MB    disk3s1
+   2:                      Linux                         8.0 GB     disk3s2
+```
+
+In this case, my SD card is on /dev/disk3. Unmount this disk:
+
+```
+mac$ sudo diskutil unmountDisk /dev/disk3
+```
+
+Now you can write the image to the disk, after which you unmount the disk again. This will take about 5 minutes or so.
+
+```
+mac$ time sudo dd if=myStageImage.img of=/dev/rdisk3 bs=1m
+mac$ sudo diskutil unmountDisk /dev/disk3
+```
