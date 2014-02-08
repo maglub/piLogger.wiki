@@ -62,3 +62,65 @@ Here we see that the second partition, which is our root partition, starts at 12
 maglub@kmg-ubuntu-0001:~/1wire$ sudo mkdir /mnt/myStageImage
 maglub@kmg-ubuntu-0001:~/1wire$ sudo mount -o loop,offset=62914560 ./myStageImage.img /mnt/myStageImage
 ```
+
+## Change the configuration to suit your needs
+
+### ssh keys
+
+```
+cd /mnt/myStageImage/home/pi
+mkdir .ssh
+vi .ssh/authorized_keys ; #put your public key in this file
+cp ~/path/to/your/favorite/keys/id_dsa* .ssh ; # copy your favorite keys to use with github to .ssh
+```
+
+## Network configuration
+
+```
+cd /mnt/myStageImage/etc/network
+cat interfaces ; # this is my network config, so that my stage always gets 192.168.2.63
+#--------------------------------------
+# Stage image fixed IP
+#--------------------------------------
+# The loopback network interface
+auto lo
+iface lo inet loopback
+
+# The primary network interface
+auto eth0
+iface eth0 inet static
+address 192.168.2.63
+netmask 255.255.255.0
+network 192.168.2.0
+broadcast 192.168.2.255
+gateway 192.168.2.1
+# dns-* options are implemented by the resolvconf package, if installed
+dns-nameservers 192.168.2.1
+```
+
+### change the default editor to vi
+
+```
+cd /mnt/myStageImg/etc/alternatives
+ls -la editor
+lrwxrwxrwx 1 root root 17 Feb  8 12:47 editor -> /usr/bin/nano
+sudo ln -s /usr/bin/vim.tiny ./editor
+ls -la editor
+lrwxrwxrwx 1 root root 17 Feb  8 12:47 editor -> /usr/bin/vim.tiny
+```
+
+### create a script that I can run the first time I log onto my newly staged raspberry pi
+
+In this example, I am just setting up my bootstrap.sh script, so that it runs _raspi-config_ for me, so that I can expand the image at next boot.
+
+```
+cd /mnt/myStageImage/home/pi/
+vi bootstrap.sh
+chmod 755 bootstrap.sh
+cat bootstrap.sh
+#!/bin/bash
+
+sudo raspi-config
+```
+
+
