@@ -1,3 +1,7 @@
+# Electronics
+
+* http://cocoontech.com/forums/page/articles/_/tutorials/home-automation-tutorials/how-to-detect-the-onoff-status-using-1-wire-technology-r52
+
 # Highcharts
 
 * Cloud: http://cloud.highcharts.com/
