@@ -44,7 +44,7 @@ Update the version numbers in the .version file.
 Then, update the version number in the VERSION file and finally commit the updates:
 ```text
    git stage .version
-   git commit -m "New stable release v1.2.3"
+   git commit -m "new stable release $(cat .version)"
    git push origin stable
 ```
 
@@ -55,8 +55,8 @@ The [stable.tar.gz link](https://github.com/maglub/nagios-cloudwatch/archive/sta
 When it is time to finalize the release, do the following:
 
 ```text
-   git tag -a v3.0 -m "New stable release version 3.0"
-   git push origin v3.0
+  git tag -a $(cat .version) -m "New stable release $(cat .version)"
+  git push origin $(cat .version)
 ```
 
 The [stable.zip link](https://github.com/maglub/nagios-cloudwatch/archive/stable.zip) on the GitHub page will automatically be updated to the latest stable, and the [releases](https://github.com/maglub/nagios-cloudwatch/releases) page will automatically list the current and the previous versions for later reference.
