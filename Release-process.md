@@ -73,4 +73,4 @@ git status
 
 ## Announce the new release
 
-Send a message to both the [NagiosCloudwatch Users](http://...) and [NagiosCloudwatch Announce](http://...) mailing lists.  Only authorized senders can post a message to the lists, currently the list of authorized senders includes all user with [GitHub write access](https://github.com/maglub/nagios-cloudwatch/wiki/Contributing#people-able-to-merge-pull-requests-in-the-main-branch). However, these senders may still need to log into the mailing list control panel to approve their message.
+Send a message to both the [piLogger Users](http://...) and [piLogger Announce](http://...) mailing lists.  Only authorized senders can post a message to the lists, currently the list of authorized senders includes all user with [GitHub write access](https://github.com/maglub/piLogger/wiki/Contributing#people-able-to-merge-pull-requests-in-the-main-branch). However, these senders may still need to log into the mailing list control panel to approve their message.
