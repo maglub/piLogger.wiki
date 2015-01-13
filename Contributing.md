@@ -1,4 +1,4 @@
 # Contributors
 
-Magnus Lübeck
-Dominic Schlegel
+* Magnus Lübeck
+* Dominic Schlegel
